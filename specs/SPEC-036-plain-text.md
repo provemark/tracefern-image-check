@@ -105,11 +105,12 @@ source named.
 
 - **AC4 — damaged or not UTF-8: the verifier's verdict, the upload
   proceeds** *(error path)*
-  - Given `two-wrappers.txt` (two wrappers: the manifest was reached) and
+  - Given `two-wrappers.txt` (two wrappers: C2PA 2.5 §14.5.2.6 says such
+    a text has no manifest) and
     the signed text with one byte `FF` appended (built in the test; typed
     `text/plain` by WordPress, measured, but not UTF-8)
-  - Then the first is "Does not verify" (`Invalid`,
-    `manifest.text.multipleWrappers`; amendment 1), the
+  - Then the first is "No Content Credentials" (`none`, no codes;
+    amendment 2, before it `Invalid`), the
     second "Could not be checked" (`error` / `unsupported`); each upload
     succeeds
 
@@ -200,6 +201,22 @@ final class Checker
    `Invalid` and the column "Does not verify"; only the code changes.
    Measured: `TextTest` AC4 red on `general.error` under v0.6.0, green on
    the new code.
+
+2. **2026-12-07, approved by Maurice van Loon ("akkoord, keur beide amendementen en de 17 meldingen goed").** AC4's first
+   case becomes "No Content Credentials" (`none`, no codes) where it was
+   "Does not verify" (`Invalid`, `manifest.text.multipleWrappers`). The
+   bundled verifier v0.12.1 (SPEC-006 amendment 29; its SPEC-060
+   amendment 4) follows C2PA 2.5 §14.5.2.6 and §A.8.4.2, as `c2patool`'s
+   text build does: a text with more than one C2PA text wrapper, or with
+   no valid one, has no manifest. The verifier keeps the `StatusCode`
+   case but no longer emits it. This is the verifier's verdict, not one
+   the plugin makes up, so fail closed holds (reasoned). The second case
+   (one byte `FF` appended: `error` / `unsupported`) does not change.
+   Measured through the plugin's `Checker` on the verifier's corpus:
+   `text/two-wrappers.txt` (byte for byte the plugin's
+   `text-two-wrappers.txt`) goes `Invalid` to `none` under v0.12.1.
+   `TextTest` AC4 is to be seen red on v0.12.1 before its assertions
+   change.
 
 ## Traceability
 

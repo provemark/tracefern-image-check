@@ -4818,3 +4818,45 @@ README are where the disclosure lives.
   download equal to the build (`diff -r` empty); the plugin API at 0.8.4;
   the plugin page 200 with 0.8.4.
 - Decided by Maurice: push, tag, GitHub release; the SVN commit (his).
+
+## 2026-12-07 — Bundle c2pa-verifier v0.12.1
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: "moet de nieuwe verifier hier niet in?"; the plan: "ja"; the
+  amendments and findings: "akkoord, keur beide amendementen en de 17
+  meldingen goed".
+- Produced:
+  - `composer.json` on `^0.12`, the lock on v0.12.1 (from v0.11.5);
+  - `MaintenanceCheckTest` reads `v0.12.1`;
+  - SPEC-006 amendment 29; SPEC-036 amendment 2 (AC4: two wrappers in a
+    text are "No Content Credentials", `none`, where they were `Invalid`);
+  - `TextTest` AC4 asserts `none`, no codes and "No Content Credentials";
+  - `tests/wpcs-verifier-baseline.json`: `verifier` v0.12.1,
+    `ExceptionNotEscaped` 847 to 862, `base64_encode` 12 to 13,
+    `base64_decode` 5 to 6, the `about` text;
+  - `tests/Fixtures/README.md`: the two-wrapper text's verdict.
+- Measured:
+  - `MaintenanceCheckTest` and `TextTest` AC4 red on the v0.11.5 lock,
+    green after.
+  - The plugin's `Checker` and `Outcome` over every verifier fixture (at
+    `7ae592d`) whose extension the plugin checks (JPEG, PNG, GIF, WebP,
+    WAV, MP3, FLAC, TXT with the text reader on): 915 files, DigiCert on
+    and off, under both versions: 1,830 runs, 0 exceptions. Each side
+    loaded its own copied vendor tree; the locks differ only in the
+    verifier.
+    - 9 probes move alike in both modes: a data box twin `Valid` to
+      `Invalid`; a zeroed redaction placeholder and the same chain under
+      two labels `Invalid` to `Valid`; four damaged or two-wrapper texts
+      `Invalid` to `none`; two stay `Invalid` with other codes.
+    - No `Trusted` verdict moves; `error` runs stay 38; the ML-DSA probes
+      do not move (ML-DSA stays off).
+  - WPCS on both versions' `src/` (without `src/Cli`; 0.11.5 equals the
+    baseline): +15 `ExceptionNotEscaped` net, +1 `base64_encode`, +1
+    `base64_decode`, all reviewed in amendment 29.
+  - `composer check` (134 passed), integration (287) and multisite (9)
+    green.
+  - The release suite was not run: the build packs `HEAD`, so it needs
+    the commit.
+- Reasoned: no plugin code changes; the plugin builds `new Verifier` with
+  named arguments, so ML-DSA stays off and verdicts keep matching the
+  command line's defaults and `c2patool`.
+- Decided by Maurice: the update, both amendments and the 17 WPCS findings.

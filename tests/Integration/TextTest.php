@@ -66,16 +66,16 @@ it('AC3: a text changed after signing is "Does not verify"', function (): void {
         ->and(visibleText(columnHtml($id)))->toBe('Does not verify');
 })->group('SPEC-036');
 
-it('AC4: two wrappers are "Does not verify"; a text that is not UTF-8 "Could not be checked"', function (): void {
+it('AC4: two wrappers are "No Content Credentials"; a text that is not UTF-8 "Could not be checked"', function (): void {
     $two = importMedia(fixturePath('text-two-wrappers.txt'));
     $notUtf8 = tmpDir().'/not-utf8-036.txt';
     file_put_contents($notUtf8, ((string) file_get_contents(fixturePath('fixture-signed.txt')))."\xFF");
     $broken = importMedia($notUtf8);
 
     expect($two)->toBeGreaterThan(0)
-        ->and(storedEntry($two)['state'] ?? null)->toBe('Invalid')
-        ->and(storedEntry($two)['codes'] ?? [])->toContain('manifest.text.multipleWrappers')   // amendment 1
-        ->and(visibleText(columnHtml($two)))->toBe('Does not verify')
+        ->and(storedEntry($two)['state'] ?? null)->toBe('none')                  // amendment 2 (C2PA 2.5 §14.5.2.6)
+        ->and(storedEntry($two)['codes'] ?? null)->toBe([])
+        ->and(visibleText(columnHtml($two)))->toBe('No Content Credentials')
         ->and($broken)->toBeGreaterThan(0)
         ->and(storedEntry($broken)['state'] ?? null)->toBe('error')
         ->and(storedEntry($broken)['reason'] ?? null)->toBe('unsupported')

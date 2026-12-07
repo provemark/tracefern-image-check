@@ -437,6 +437,31 @@ None. Resolved by Maurice on 2026-09-26, as proposed in the draft:
 
    Unit (134), integration (287) and multisite (9) green. The release suite packs `HEAD`, so it needs the commit.
 
+29. **2026-12-07, approved by Maurice van Loon ("akkoord, keur beide amendementen en de 17 meldingen goed").** The bundled verifier moves from v0.11.5 to v0.12.1, a minor and a patch. `composer.json` moves to `^0.12`. In the verifier's CHANGELOG:
+   - 0.12.0 adds ML-DSA claim signatures (C2PA 2.5 §12.3.1), **off by default** because `c2patool` does not verify them yet; `new Verifier(mlDsa: true)` turns them on. It also closes a way around the verifier's one-box rule for data boxes (its SPEC-067 amendment 2): a second box under the icon's label with an unknown type UUID now makes the file `Invalid`.
+   - 0.12.1 follows three C2PA 2.5 rules as `c2patool` 0.29.0 reads them: a plain text with more than one wrapper, or none valid, has no manifest (§14.5.2.6; see SPEC-036 amendment 2); the same chain under label 33 and `"x5chain"` is one credential (§13.2, §13.5); a zero-filled redaction placeholder is read as a redaction (§14.10.3).
+
+   The public contract grows from 217 to 218 symbols (`FragmentedVerifier::__construct`) and `Verifier` takes a new optional argument; nothing is removed or renamed. The plugin builds `new Verifier` or `new Verifier(text: …)` with a named argument, so ML-DSA stays off: the plugin's verdict keeps matching the verifier's command line with its defaults and `c2patool`. Turning it on would need its own spec. No plugin code changes (reasoned).
+
+   `MaintenanceCheckTest` reads `v0.12.1` from the lock: red on `v0.11.5`, green after.
+
+   **Measured** through the plugin's own `Checker` and `Outcome`, comparing every field but the time and the verifier version:
+   - Each side loaded its own copied vendor tree, checked: `Verifier::VERSION` 0.11.5 and 0.12.1; the lock differs only in `provemark/c2pa-verifier`.
+   - Every fixture of the verifier (its repository at `7ae592d`, the v0.12.1 release) whose extension the plugin checks (JPEG, PNG, GIF, WebP, WAV, MP3, FLAC, and TXT with the text reader on): 915 files, under the bundled settings with DigiCert on and off: 1,830 runs, 0 exceptions escaping `Checker`.
+   - 9 files move, each in both modes alike (18 runs), all of them the verifier's own probes:
+     - `databox/databox-twin-unknown-uuid.png`: `Valid` to `Invalid` (`assertion.missing`).
+     - `redaction-uuid/zeroed.png` and `chain-constraints/x5chain-same-unprotected.png`: `Invalid` to `Valid`.
+     - `text/two-wrappers.txt`, `version-2.txt`, `cut-in-store.txt`, `letter-in-run.txt`: `Invalid` to `none`.
+     - `text/bad-then-good.txt` stays `Invalid`, now with `assertion.dataHash.mismatch` and `signingCredential.untrusted` and a signer, where it had `manifest.text.corruptedWrapper`.
+     - `cose/double-label.png` stays `Invalid`, now with `signingCredential.invalid` and no signer, where it had `claimSignature.mismatch` and `signingCredential.untrusted`.
+   - The throw-away roots of the files that move are not in the bundled lists, so they are `Valid`, not `Trusted`. No `Trusted` verdict moves (4 before and after); `error` runs stay 38. The seven `ml-dsa/` probes do not move.
+   - In the plugin's own tests one assertion depends on a moved file: `TextTest` AC4 (`text-two-wrappers.txt`, SPEC-036 amendment 2).
+
+   **WPCS**, with the plugin's sniffs, on the verifier's `src/` of both versions (without `src/Cli`; the 0.11.5 counts equal the baseline exactly):
+   - 15 more `ExceptionNotEscaped` (847 to 862): +13 in `Cose/SignatureVerifier.php` (the ML-DSA refusals: the algorithm number, its name from the class's own `NAMES` table, `PublicKey::describe()`), +9 in `Cose/PublicKey.php` (reading an ML-DSA key: the parameter set and lengths as integers, fixed text, and the inner ASN.1 parser's message), +2 in `Cose/CoseSign1.php` (fixed texts about two chains), and 9 fewer in `Container/PlainTextManifestStoreExtractor.php` (the refusals that are now "no manifest").
+   - One more `base64_encode`, in `Cose/PublicKey.php` (an ML-DSA public key built as PEM), and one more `base64_decode`, in the new `Cose/MlDsa.php` (a fixed self-test signature in the class's own constant).
+   - Nothing from the file reaches these messages except what the ASN.1 parser already reported before. The plugin keeps only failure codes and never shows a verifier message. AC4's baseline takes the new counts and `verifier` `v0.12.1`; Maurice reviewed and approved the 17 findings.
+
 ## Traceability
 
 | Acceptance criterion | Test (file :: name / group) | Source (file/symbol) |
