@@ -4860,3 +4860,25 @@ README are where the disclosure lives.
   named arguments, so ML-DSA stays off and verdicts keep matching the
   command line's defaults and `c2patool`.
 - Decided by Maurice: the update, both amendments and the 17 WPCS findings.
+
+## 2026-12-08 — Release 0.8.5
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: "ja, bereid 0.8.5 voor".
+- Produced: version 0.8.5 in the plugin header and `readme.txt` (Stable
+  tag, changelog: bundles c2pa-verifier 0.12.1, which follows C2PA 2.5 for
+  a text with two or broken wrappers).
+- Measured: `readme.txt` 10,178 bytes (SPEC-037 AC6 caps it at 10,180; a
+  first, longer changelog line gave 10,196 and failed that test);
+  `Tested up to: 7.1` against api.wordpress.org (latest 7.1.5);
+  `composer check` (134 passed). Release suite: `ReleaseTest` green
+  (Plugin Check, WPCS baseline); `PreviewTest` (SPEC-024) AC2, AC3 and AC7
+  fail: the queue stays pending after the blueprint's
+  `wp cron event run --due-now`. The submitted 0.8.4 zip fails the same
+  way today, also on WordPress 7.1.4, so the verifier update is not the
+  cause; running `wp cron event run tracefern_check` by name gives the
+  right verdicts under 0.12.1. Ruled out: the three update jobs due
+  before it, and the `doing_cron` lock. Cause not found.
+- Reasoned: visitors of the Live Preview still get verdicts on their first
+  admin page, through the blueprint's must-use plugin (AC6 green).
+- Decided by Maurice: release 0.8.5 now; the preview failure is a separate
+  issue and step ("optie 2, ga door met 0.8.5").
