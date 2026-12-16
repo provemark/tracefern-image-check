@@ -462,6 +462,32 @@ None. Resolved by Maurice on 2026-09-26, as proposed in the draft:
    - One more `base64_encode`, in `Cose/PublicKey.php` (an ML-DSA public key built as PEM), and one more `base64_decode`, in the new `Cose/MlDsa.php` (a fixed self-test signature in the class's own constant).
    - Nothing from the file reaches these messages except what the ASN.1 parser already reported before. The plugin keeps only failure codes and never shows a verifier message. AC4's baseline takes the new counts and `verifier` `v0.12.1`; Maurice reviewed and approved the 17 findings.
 
+30. **2026-12-16, approved by Maurice van Loon ("ja").** The bundled verifier moves from v0.12.1 to v0.13.1, a minor and a patch. `composer.json` moves to `^0.13`. In the verifier's CHANGELOG:
+   - 0.13.1 reads the multi-asset hash (C2PA 2.4 §15.12.4; its SPEC-094). A file can be several files in a row, such as a Pixel photo with its gain map. When the hash over the whole file fails, the signer's list of parts now decides: a file from which only a part marked optional was removed goes from `Invalid` to `Valid` or `Trusted`, as in `c2patool` 0.29.1.
+   - 0.13.1 closes two ways to a wrong `Trusted`, both needing a trusted key: under an update manifest, an older manifest's data hash answered for a box, BMFF or second data hash that did not match; and a box hash listed only in `gathered_assertions` counted as a hard binding.
+   - 0.13.0 reads TIFF. The plugin does not check TIFF uploads and that stays so (`UploadHook::MIME_TYPES`); checking them would need its own spec.
+
+   The report's `format` has a new value, `tiff`, `StatusCode` has four new cases and `Verifier` takes new optional arguments. The plugin passes `format` and codes on as text, matches neither exhaustively, and builds `new Verifier` or `new Verifier(text: …)` with a named argument, so no plugin code changes (reasoned). The plugin does not say that an optional part is missing: the verifier says it only in an explanation, which the plugin does not keep.
+
+   `MaintenanceCheckTest` reads `v0.13.1` from the lock: red on `v0.12.1`, green after.
+
+   **Measured** through the plugin's own `Checker` and `Outcome`, comparing every field but the time and the verifier version:
+   - Each side loaded its own exported verifier tree; `Verifier::VERSION` was 0.12.1 and 0.13.1.
+   - Every fixture of the verifier (its repository at `4ac0856`, the v0.13.1 release) whose extension the plugin checks, TXT with the text reader on: 986 files, under the bundled settings with DigiCert on and off: 1,972 runs, 0 exceptions escaping `Checker`.
+   - 54 files move, each in both modes (108 runs), all of them the verifier's own probes in `binding-kind/` and `multi-asset/`:
+     - 8 go from `Invalid` to `Valid`: `binding-kind/box-match-updated.jpg`, `list-fragments.jpg`, `list-one-file.jpg`; `multi-asset/image-in-two.jpg`, `optional-missing.jpg`, `parts-64.jpg`, `png-optional-missing.png`, `reference-relative.jpg`.
+     - 4 go from `Valid` to `Invalid`: `binding-kind/bmff-mismatch-updated.jpg`, `box-gathered.jpg`, `box-mismatch-updated.jpg`, `instance-mismatch-updated.jpg`.
+     - 42 in `multi-asset/` stay `Invalid` with another code (`assertion.multiAssetHash.malformed`, `.mismatch` or `.missingPart`).
+   - No `Trusted` verdict moves (4 runs before and after); `error` runs stay 38.
+   - The plugin's own 33 fixture files with such an extension: none moves.
+   - 28 TIFF fixtures renamed to `.jpg`: `error` (`unsupported`) under 0.12.1; under 0.13.1 they get a verdict, `none` or `unreadable`.
+
+   **WPCS**, with the plugin's sniffs, on the verifier's `src/` of both versions (without `src/Cli`; the 0.12.1 counts equal the baseline exactly): 82 more `ExceptionNotEscaped` (862 to 944), nothing else.
+   - 45 in the new `Container/TiffManifestStoreExtractor.php`: offsets, counts and limits as integers, bytes as hex, fixed text.
+   - 34 in the new `Hash/MultiAssetHashCheck.php`: part numbers, offsets and lengths as integers, a status code, fixed text, an assertion label or URI from the file, and the explanation of another check.
+   - 3 in `Manifest/Manifest.php`: the refusal of a URI of more than 32 boxes (the URI from the file, cut to 200 bytes).
+   - The plugin keeps only failure codes and never shows a verifier message. AC4's baseline takes the new count and `verifier` `v0.13.1`; Maurice approved the 82 findings.
+
 ## Traceability
 
 | Acceptance criterion | Test (file :: name / group) | Source (file/symbol) |

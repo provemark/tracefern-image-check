@@ -4882,3 +4882,37 @@ README are where the disclosure lives.
   admin page, through the blueprint's must-use plugin (AC6 green).
 - Decided by Maurice: release 0.8.5 now; the preview failure is a separate
   issue and step ("optie 2, ga door met 0.8.5").
+
+## 2026-12-16 — Bundle c2pa-verifier v0.13.1
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: "kan je verifier 0.13.1 integreren"; the plan, the amendment and
+  the 82 WPCS findings: "ja".
+- Produced:
+  - `composer.json` on `^0.13`, the lock on v0.13.1 (from v0.12.1);
+  - `MaintenanceCheckTest` reads `v0.13.1`;
+  - SPEC-006 amendment 30;
+  - `tests/wpcs-verifier-baseline.json`: `verifier` v0.13.1,
+    `ExceptionNotEscaped` 862 to 944, the `about` text.
+- Measured:
+  - `MaintenanceCheckTest` red on the v0.12.1 lock, green after.
+  - The plugin's `Checker` and `Outcome` over 986 verifier fixtures,
+    DigiCert on and off, under both versions: 1,972 runs a side, 0
+    exceptions. 54 files move, all new probes of the verifier: 8 `Invalid`
+    to `Valid`, 4 `Valid` to `Invalid`, 42 stay `Invalid` with another
+    code. No `Trusted` verdict moves. The plugin's own 33 fixtures: none
+    moves.
+  - `composer check` (134 passed) and multisite (9) green, on WordPress
+    7.2 for multisite.
+  - Integration on WordPress 7.2, which the test environment now fetches:
+    286 passed, 1 failed. `AudioTest` AC5 "an Ogg" fails in
+    `wp media import`: WordPress's own Ogg reader gives PHP warnings on the
+    test's cut-off file, and they precede the ID the helper reads. It fails
+    the same way with verifier 0.12.1. Not fixed here.
+  - A first run had 5 failures, the same 5 under 0.12.1: the other four
+    were 403s because the environment's database still had to be upgraded
+    to 7.2 (`wp core update-db`).
+  - The release suite was not run: the build packs `HEAD`, so it needs
+    the commit.
+- Reasoned: no plugin code changes; the new `format` value and codes pass
+  through as text, and TIFF uploads stay unchecked.
+- Decided by Maurice: the update, the amendment and the 82 WPCS findings.
