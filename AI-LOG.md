@@ -4957,3 +4957,14 @@ README are where the disclosure lives.
 - Not measured: the live preview on WordPress.org in a browser. It changes
   only when the blueprint goes to SVN `assets/blueprints/`.
 - Decided by Maurice: the amendment.
+
+## 2026-12-17 — Release 0.8.5 prepared again
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: prepare 0.8.5 without pushing or publishing: "ja".
+- Produced: the 0.8.5 changelog line now names verifier 0.13.1 and
+  WordPress 7.2. The version stays 0.8.5: it was committed on 2026-12-08
+  but never tagged or published.
+- Measured: WordPress.org serves 0.8.4; `readme.txt` is 10,180 bytes, the
+  most SPEC-037 AC6 allows; `composer check` 135 passed. The release suite
+  runs on the build of this commit and is recorded with the release.
+- Decided by Maurice: the preparation.

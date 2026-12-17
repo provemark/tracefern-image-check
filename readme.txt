@@ -214,6 +214,6 @@ licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
 = 0.8.5 =
 
-* Bundles c2pa-verifier 0.12.1 (C2PA 2.5): a text with two or broken C2PA wrappers now has no Content Credentials.
+* Bundles c2pa-verifier 0.13.1: a file made of parts is judged by its signed list of parts. Tested on WordPress 7.2.
 
 Earlier versions: https://github.com/provemark/tracefern-image-check/releases
