@@ -4980,3 +4980,13 @@ README are where the disclosure lives.
   `trunk/` and `tags/0.8.5` hold the build's files; the plugin page and
   the plugin API say 0.8.5. The live preview was not opened in a browser.
 - Decided by Maurice: the push, the tag, the releases.
+
+## 2026-12-17 — Pint 1.33
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: update Pint past its advisory: "ja".
+- Produced: `laravel/pint` on `^1.33`, the lock on v1.33.0 (from v1.32.1,
+  which falls under GHSA-x3fj-vxgr-g763: a file write outside the project).
+- Measured: `composer audit` names no advisory, where it named this one;
+  `composer check` green (135 passed), no file restyled; the lock changes
+  no other package. Pint is a development tool and is not in the zip.
+- Decided by Maurice: the update.
