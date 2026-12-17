@@ -170,10 +170,13 @@ it('AC5: AVI, Ogg and PDF are still left alone', function (string $path): void {
 })->with([
     'an AVI' => [fixturePath('fixture-signed.avi')],
     'an Ogg' => [(function (): string {
-        // a first page with a Vorbis identification header, enough for WordPress to read it as audio/ogg
-        $packet = "\x01vorbis".pack('V', 0)."\x02".pack('V', 44100).pack('V', 0).pack('V', 128000).pack('V', 0)."\xb8\x01";
+        // three whole pages (identification, comment, last with a sample count): WordPress 7.2's
+        // Ogg reader prints PHP warnings on a file cut off after its first page
+        $page = static fn (int $type, int $samples, int $number, string $packet): string => "OggS\0".chr($type).pack('P', $samples).pack('V', 1).pack('V', $number).pack('V', 0)."\x01".chr(strlen($packet)).$packet;
         $path = tmpDir().'/other.ogg';
-        file_put_contents($path, "OggS\0\x02".str_repeat("\0", 8).pack('V', 1).pack('V', 0).pack('V', 0)."\x01".chr(strlen($packet)).$packet.str_repeat("\0", 64));
+        file_put_contents($path, $page(2, 0, 0, "\x01vorbis".pack('V', 0)."\x02".pack('V', 44100).pack('V', 0).pack('V', 128000).pack('V', 0)."\xb8\x01")
+            .$page(0, 0, 1, "\x03vorbis".pack('V', 4).'test'.pack('V', 0)."\x01")
+            .$page(4, 44100, 2, str_repeat("\0", 64)));
 
         return $path;
     })()],

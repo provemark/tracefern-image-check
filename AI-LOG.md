@@ -4916,3 +4916,23 @@ README are where the disclosure lives.
 - Reasoned: no plugin code changes; the new `format` value and codes pass
   through as text, and TIFF uploads stay unchecked.
 - Decided by Maurice: the update, the amendment and the 82 WPCS findings.
+
+## 2026-12-17 — Tested up to WordPress 7.2
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: repair the Ogg test and set `Tested up to` to 7.2, as a separate
+  local commit: "ja".
+- Produced:
+  - `readme.txt`: `Tested up to: 7.2`; `Requires at least` stays 7.1;
+  - `MaintenanceCheckTest` reads `7.2`;
+  - `AudioTest` AC5: the made Ogg is now three whole pages
+    (identification, comment, last with a sample count) instead of a first
+    page and zeros. What the test asserts is unchanged.
+- Measured:
+  - `MaintenanceCheckTest` red on `7.1`, green after. The Ogg case was red
+    on WordPress 7.2 (see 2026-12-16), green after.
+  - On WordPress 7.2, PHP 8.3: integration 287 passed; `composer check`
+    134 passed; multisite 9 passed on 2026-12-16, not repeated (only test
+    files and `readme.txt` changed since).
+  - `readme.txt` stays 10,178 bytes.
+- Not measured: the release suite (Plugin Check, the live preview) on 7.2.
+- Decided by Maurice: the step.

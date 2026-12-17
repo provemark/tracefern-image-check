@@ -37,7 +37,7 @@ it('AC1: reports nothing when all are current', function (): void {
 it('AC1: reads the three local values from the repository', function (): void {
     $root = dirname(__DIR__, 2);
 
-    expect(testedUpTo((string) file_get_contents($root.'/readme.txt')))->toBe('7.1')
+    expect(testedUpTo((string) file_get_contents($root.'/readme.txt')))->toBe('7.2')
         ->and(bundledTrustCommit((string) file_get_contents($root.'/trust/README.md')))->toBe('c68494b')
         ->and(lockedVerifier((string) file_get_contents($root.'/composer.lock')))->toBe('v0.13.1');
 })->group('SPEC-030');
