@@ -4968,3 +4968,15 @@ README are where the disclosure lives.
   most SPEC-037 AC6 allows; `composer check` 135 passed. The release suite
   runs on the build of this commit and is recorded with the release.
 - Decided by Maurice: the preparation.
+
+## 2026-12-17 — 0.8.5 released
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: push, tag and GitHub release when CI is green: "ja"; after
+  Maurice's SVN commit: "gelukt".
+- Produced: tag `v0.8.5` and the GitHub release on `e481b79`; the SVN
+  working copy Maurice committed as r3874438; the record in
+  `notes/wporg-submission.md`.
+- Measured: CI 9 of 9 green; the GitHub zip, the public download, SVN
+  `trunk/` and `tags/0.8.5` hold the build's files; the plugin page and
+  the plugin API say 0.8.5. The live preview was not opened in a browser.
+- Decided by Maurice: the push, the tag, the releases.

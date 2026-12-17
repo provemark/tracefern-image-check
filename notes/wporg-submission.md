@@ -761,3 +761,22 @@ Releases after 0.1.0:
   updated 10:48am GMT) within a minute; the public download and exports
   of SVN `trunk/` and `tags/0.8.4` are the build's files; the plugin page
   answers 200 and names 0.8.4.
+- **0.8.5, 2026-12-17** (bundles c2pa-verifier 0.13.1, from 0.11.5 over
+  0.12.1; SPEC-006 amendments 29 and 30; tested on WordPress 7.2; the live
+  preview repaired, SPEC-024 amendment 2): first prepared on 2026-12-08
+  with verifier 0.12.1 and not published. Built from `e481b79` (SHA-256
+  `6f50954d…ea7520c26f`, 443,886 bytes, kept in `build/submitted/`).
+  On WordPress 7.2: `composer check` (135) and the Release suite (17) green
+  on `e481b79`, integration (287) green on the tree of `814ad66`, multisite
+  (9) on that of `b08f0b7`; CI green on `e481b79` (50001723045), 9 of 9.
+  Git tag `v0.8.5` (annotated) on `e481b79` and a GitHub release with the
+  zip (SHA-256 checked after download) before SVN. A fresh sparse SVN
+  working copy (r3874411): `trunk/` replaced by the build (45 files
+  changed, 5 added, none removed), `assets/blueprints/blueprint.json`
+  updated, `tags/0.8.5` copied (`diff -r` with the build empty); committed
+  by Maurice as r3874438 (08:52 CET). Measured: the public download and
+  exports of SVN `trunk/` and `tags/0.8.5` are the build's files; the
+  plugin page names 0.8.5 and the directory serves the new blueprint; the
+  plugin API first still said 0.8.4, minutes later 0.8.5 (last updated
+  7:52am GMT), tested up to 7.2. Not measured: the live preview in a
+  browser.
