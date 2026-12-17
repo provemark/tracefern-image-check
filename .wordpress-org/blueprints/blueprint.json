@@ -88,7 +88,7 @@
         },
         {
             "step": "wp-cli",
-            "command": "wp cron event run --due-now"
+            "command": "wp cron event run tracefern_check"
         }
     ]
 }

@@ -162,7 +162,7 @@ Illustrative; the tamper step is the one from `tests/Pest.php`.
       "data": { "resource": "url", "url": "https://raw.githubusercontent.com/provemark/tracefern-image-check/v0.1.0/tests/Fixtures/openai-20260826-c2pa_2x.png" } },
     { "step": "runPHP", "code": "<?php /* altered copy, captions */" },
     { "step": "wp-cli", "command": "wp media import /tmp/demo/… --caption=…" },
-    { "step": "wp-cli", "command": "wp cron event run --due-now" }
+    { "step": "wp-cli", "command": "wp cron event run tracefern_check" }
   ]
 }
 ```
@@ -246,6 +246,49 @@ Illustrative; the tamper step is the one from `tests/Pest.php`.
 
    *Open question 1* is answered by this amendment once approved.
 
+2. **2026-12-08, approved by Maurice van Loon on 2026-12-17 ("ja").** The setup step
+   runs the plugin's queue by name: `wp cron event run tracefern_check`
+   where it was `wp cron event run --due-now`.
+
+   *Why.* Measured 2026-12-08: the Release suite's `PreviewTest` AC2, AC3
+   and AC7 fail, locally and in CI run 48024059717, because the five demo
+   images stay "Check pending" after setup. The submitted 0.8.4 zip, green
+   on 2026-11-27, fails the same way today, also on WordPress 7.1.4, so
+   the plugin is not the cause. Playground fetches the latest WP-CLI on
+   each run, and WP-CLI 3.0 (2026-12-01) makes `--due-now` respect the
+   `doing_cron` transient: when it is set, the command warns "A cron event
+   run is already in progress; skipping" and runs nothing (its
+   `Cron_Event_Command::run()`, read from the phar Playground used).
+   WordPress sets that transient when it spawns WP-Cron during the
+   preceding `wp media import` steps; in Playground the spawned request
+   never runs, so the lock stays up to 60 seconds. Logged inside the run:
+   in the cron step `DOING_CRON` is defined, no cron hook starts, no PHP
+   error, and `tracefern_check` is still due afterwards. Running the hook
+   by name does not consult the transient: the five results are `Trusted`,
+   `Trusted`, `Valid`, `Invalid`, `none`, as the table above says
+   (measured with 0.8.4's zip and with the 0.8.5 build).
+
+   *What.* Only that one step of the blueprint changes. It now runs the
+   plugin's own queue and nothing else, which also matches amendment 1's
+   rule that the preview runs no other cron event: WordPress's update
+   checks, which call the network, no longer run during setup. The plugin,
+   the zip and real sites are unchanged.
+
+   *Changed acceptance criterion.* **AC1** additionally checks that the
+   blueprint's last `wp-cli` step is `wp cron event run tracefern_check`
+   and that no step uses `--due-now`.
+
+   The live preview on WordPress.org uses the same blueprint and the
+   latest WP-CLI, so its demo images are affected too; the landing page
+   is an admin page, so amendment 1's must-use plugin then checks them on
+   that first load (*reasoned, not measured in a browser*). The fixed
+   blueprint goes to SVN `assets/blueprints/` with the 0.8.5 release.
+
+   *Correction, 2026-12-17.* AC7 had a second cause, in the test alone.
+   Its request log counted `wp plugin deactivate` as a fourth admin page:
+   the log shows an empty URI and output from `wp-cli.phar`, in the run of
+   2026-12-08 too. The log now skips WP-CLI; what AC7 asserts is unchanged.
+
 ## Traceability
 
 Filled when status becomes `implemented`. Every acceptance criterion maps to at
@@ -259,5 +302,6 @@ least one test; every source file maps back to this spec.
 | AC4                  | `tests/Release/PreviewTest.php` :: AC4 / SPEC-024 | `.wordpress-org/blueprints/blueprint.json` (`--caption`) |
 | AC5                  | `tests/Release/PreviewTest.php` :: AC5 / SPEC-024 | Playground CLI's own step error |
 | AC1 (amendment 1)    | `tests/Unit/BlueprintTest.php` :: AC1 (amendment 1) / SPEC-024 | `.wordpress-org/blueprints/blueprint.json` (`writeFile` of `mu-plugins/tracefern-preview-checks.php`) |
+| AC1 (amendment 2)    | `tests/Unit/BlueprintTest.php` :: AC1 (amendment 2) / SPEC-024 | `.wordpress-org/blueprints/blueprint.json` (the last `wp-cli` step) |
 | AC6 (amendment 1)    | `tests/Release/PreviewTest.php` :: AC6 (amendment 1) / SPEC-024; harness `previewAdminRequest()`, `previewRequestLog()` | `mu-plugins/tracefern-preview-checks.php` in the blueprint (`admin_init` → `tracefern_check` when due) |
 | AC7 (amendment 1)    | `tests/Release/PreviewTest.php` :: AC7 (amendment 1) / SPEC-024 | the same must-use plugin (only calls the action, only when due) |

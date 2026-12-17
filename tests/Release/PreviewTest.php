@@ -103,7 +103,7 @@ function previewRequestLog(): array
 {
     return ['step' => 'writeFile', 'path' => '/wordpress/wp-content/mu-plugins/zz-tracefern-test-log.php', 'data' => <<<'PHP'
         <?php
-        if (! is_admin()) {
+        if (! is_admin() || defined('WP_CLI')) { // WP-CLI 3.0 runs some commands in the admin context; they are no page
             return;
         }
         $GLOBALS['tracefern_test_errors'] = [];

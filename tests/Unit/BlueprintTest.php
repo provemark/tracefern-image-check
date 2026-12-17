@@ -45,3 +45,10 @@ it('AC1 (amendment 1): writes one must-use plugin that runs the queue on admin p
         ->toContain("'tracefern_check'")
         ->toContain("'admin_init'");
 })->group('SPEC-024');
+
+it('AC1 (amendment 2): runs the plugin\'s queue by name as its last command', function (): void {
+    $commands = array_column(blueprintSteps(blueprint(), 'wp-cli'), 'command');
+
+    expect(end($commands))->toBe('wp cron event run tracefern_check')
+        ->and(implode("\n", array_filter($commands, is_string(...))))->not->toContain('--due-now');
+})->group('SPEC-024');

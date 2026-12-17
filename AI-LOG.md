@@ -4936,3 +4936,24 @@ README are where the disclosure lives.
   - `readme.txt` stays 10,178 bytes.
 - Not measured: the release suite (Plugin Check, the live preview) on 7.2.
 - Decided by Maurice: the step.
+
+## 2026-12-17 — The live preview checks its demo images again
+- Model: Claude Opus 5.5, Claude Code CLI
+- Asked: approval of SPEC-024 amendment 2 and to build it: "ja".
+- Produced:
+  - SPEC-024 amendment 2, approved, with a correction on AC7;
+  - the blueprint's last step runs `wp cron event run tracefern_check`
+    where it ran `--due-now`, which WP-CLI 3.0 skips in Playground;
+  - `BlueprintTest` AC1 (amendment 2);
+  - `PreviewTest`: its log of admin pages skips WP-CLI commands. WP-CLI 3.0
+    runs `wp plugin deactivate` in the admin context, and AC7 counted that
+    as a fourth page. What AC7 asserts is unchanged.
+- Measured:
+  - `BlueprintTest` AC1 (amendment 2) red on the old step, green after.
+  - Release suite on WordPress 7.2 with the build of `814ad66` (verifier
+    0.13.1): first 16 passed and AC7 failed, after the log's fix 17 passed;
+    Plugin Check and the WPCS baseline are green.
+  - `composer check`: 135 passed.
+- Not measured: the live preview on WordPress.org in a browser. It changes
+  only when the blueprint goes to SVN `assets/blueprints/`.
+- Decided by Maurice: the amendment.
